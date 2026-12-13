@@ -16,6 +16,7 @@ import { Sound } from './audio.js';
 import { Post, Reflection } from './post.js';
 import { loadAssets } from './assets.js';
 import { save, ShopUI, CATS, CATALOG, item } from './shop.js';
+import { IAP } from './iap.js';
 // YÖNETİCİ MODU: only bundled with `node build.mjs --admin`; never ship it to the stores
 import { installAdmin } from './admin.js';
 import { feel, bump, SHAKE_STEPS } from './feel.js';
@@ -363,13 +364,14 @@ function gameOver() {
   if (sc > S.best) { S.best = sc; S.newBest = true; }
   // coins go to the wallet, plus 1 coin per 50 m travelled
   const bonus = (S.perk && S.perk.coin) || 0;
-  const earned = Math.round((S.coins + Math.floor(S.dist / 50)) * (1 + bonus));
+  const mult = save.data.x2 ? 2 : 1; // IAP: kalıcı Altın ×2
+  const earned = Math.round((S.coins + Math.floor(S.dist / 50)) * (1 + bonus)) * mult;
   save.data.coins += earned;
   save.data.best = Math.max(save.data.best, S.best);
   save.data.runs++;
   save.commit();
   $('oEarn').textContent = earned.toLocaleString('tr-TR');
-  $('oBonus').textContent = bonus > 0 ? ` (${item('boat', save.data.equip.boat).name} +%${Math.round(bonus * 100)})` : '';
+  $('oBonus').textContent = (bonus > 0 ? ` (${item('boat', save.data.equip.boat).name} +%${Math.round(bonus * 100)})` : '') + (mult > 1 ? ' ×2' : '');
   $('oWallet').textContent = save.data.coins.toLocaleString('tr-TR');
   $('oScore').textContent = sc;
   $('oBest').textContent = S.best;
@@ -387,7 +389,7 @@ function gameOver() {
 function togglePause(force) {
   const p = force !== undefined ? force : S.mode !== 'paused';
   if (p && (S.mode === 'play' || S.mode === 'dying')) {
-    S.prevMode = S.mode; S.mode = 'paused'; ui.pause.classList.remove('hidden');
+    S.prevMode = S.mode; S.mode = 'paused'; S.pausedDrawn = false; ui.pause.classList.remove('hidden');
     renderOpts();
     focusEl($('btnResume')); // keyboard/gamepad users land on a control
   } else if (!p && S.mode === 'paused') {
@@ -471,6 +473,13 @@ $('btnShop').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('btnShop').addEventListener('click', (e) => { e.stopPropagation(); openShop(); });
 $('menuWallet').addEventListener('pointerdown', (e) => { e.stopPropagation(); openShop(); });
 $('btnShopOver').addEventListener('click', () => openShop());
+// IAP (yalnız iOS uygulamasında görünür)
+const iap = new IAP({
+  sound: (n) => { sound.init(); if (n === 'buy') sound.buy(); else sound.click(); },
+  popup: (a, b) => popup(a, b, 'hot'),
+});
+$('shopIap').addEventListener('click', () => { if (iap.available) iap.show(); });
+iap.init();
 $('btnPause').addEventListener('click', () => togglePause());
 $('btnResume').addEventListener('click', () => { sound.init(); togglePause(false); });
 
@@ -507,15 +516,18 @@ document.addEventListener('touchmove', (e) => { if (e.target === canvas) e.preve
 // Quality management
 // ---------------------------------------------------------------------------
 let qLevel = 0, fpsT = 0, fpsN = 0;
+// mpx: piksel bütçesi (milyon piksel). Büyük ekranlar (iPad) telefonun 2-4 katı piksel çizip
+// ısınıyordu; bütçe çizim tamponunu sınırlar, telefonlarda (≤1,6 Mpx) bir şey değişmez.
 const Q = [
-  { pr: 2, post: true, refl: 0.5, shadows: true, weather: 1 },
-  { pr: 1.6, post: true, refl: 0.36, shadows: true, weather: 1 },
-  { pr: 1.3, post: true, refl: 0, shadows: true, weather: 0.6 },
-  { pr: 1.0, post: false, refl: 0, shadows: false, weather: 0.5 },
+  { pr: 2, mpx: 2.2, post: true, refl: 0.5, shadows: true, weather: 1 },
+  { pr: 1.6, mpx: 1.5, post: true, refl: 0.36, shadows: true, weather: 1 },
+  { pr: 1.3, mpx: 1.0, post: true, refl: 0, shadows: true, weather: 0.6 },
+  { pr: 1.0, mpx: 0.7, post: false, refl: 0, shadows: false, weather: 0.5 },
 ];
 function applyQuality() {
   const q = Q[qLevel];
-  pixelRatio = Math.min(DPR, q.pr);
+  const css = Math.max(1, window.innerWidth * window.innerHeight);
+  pixelRatio = Math.max(1, Math.min(DPR, q.pr, Math.sqrt((q.mpx * 1e6) / css)));
   for (const k in weather) weather[k].level = q.weather;
   sun.castShadow = q.shadows;
   post.enabled = post.supported && q.post;
@@ -528,6 +540,7 @@ function applyQuality() {
 let W = 1, H = 1;
 const _sz = new THREE.Vector2();
 function resize() {
+  S.pausedDrawn = false;
   W = window.innerWidth; H = window.innerHeight;
   renderer.setSize(W, H);
   camera.aspect = W / H;
@@ -537,7 +550,8 @@ function resize() {
   refl.setSize(_sz.x, _sz.y);
   water.uniforms.uRes.value.copy(_sz);
 }
-window.addEventListener('resize', resize);
+// ekran dönünce / boyut değişince piksel bütçesi yeniden hesaplanır
+window.addEventListener('resize', applyQuality);
 
 // ---------------------------------------------------------------------------
 // Update
@@ -926,9 +940,11 @@ function updateCamera(dt, rdt) {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  // ısınma/pil: duraklatınca sahne bir kez çizilir; menü ve oyun sonu ekranı 30 fps
+  if (S.mode === 'paused') { if (!S.pausedDrawn) { render(); S.pausedDrawn = true; } last = now; return; }
+  if ((S.mode === 'menu' || S.mode === 'over') && now - last < 30) return;
   const rdt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
-  if (S.mode === 'paused') { render(); return; }
   // slow-motion dips recover in real time during play; hit-stop freezes game time only
   if (S.mode === 'play' && S.slow < 1) S.slow = Math.min(1, S.slow + rdt * 1.4);
   const dt = rdt * S.slow * feel.tick(rdt) * (__ADMIN__ ? S.timeMul || 1 : 1);
@@ -1109,10 +1125,10 @@ window.__akinti = {
   jump(d, ahead = 40) { S.dist = d; terrain.reset(d); obstacles.reset(); obstacles.nextD = d + ahead; water.shore.reset(); },
   obstacles, life, weather, terrain,
   meshStats() { const out = []; scene.traverse((o) => { if (o.isMesh && o.visible) { const g = o.geometry; const tris = (g.index ? g.index.count : g.attributes.position.count) / 3; const n = o.isInstancedMesh ? o.count : 1; if (tris * n > 4000) out.push([o.name || o.material.type, Math.round(tris), n, Math.round(tris * n), o.castShadow ? 'S' : '', o.layers.mask]); } }); return out.sort((a, b) => b[3] - a[3]).slice(0, 25); },
-  shop, save, openShop, get raft() { return raft; }, camera, scene, sun, shopItem: item,
+  shop, save, openShop, iap, get raft() { return raft; }, camera, scene, sun, shopItem: item,
   over: () => { S.coins = 37; S.nearCount = 5; S.bonus = 450; S.dist = 1234; gameOver(); },
   quality: () => ({ qLevel, pixelRatio, post: post.enabled, refl: refl.enabled, samples: post.samples, hdr: post.supported }),
-  setQ(l) { qLevel = l; applyQuality(); },
+  setQ(l, mpx) { qLevel = l; if (mpx) Q[l].mpx = mpx; applyQuality(); },
   tm(n) { renderer.toneMapping = n; },
   steer(x) { S.targetX = x; },
   info: () => ({ pass: passInfo, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, obstacles: obstacles.list.length, coins: obstacles.coins.length, cpu: S.cpuMs }),

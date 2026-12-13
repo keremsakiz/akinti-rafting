@@ -5,10 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0b2a33">
 <title>AKINTI — Rafting</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+  /*__FONTS__*/
   :root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); --orange: #ff7a1a; --ink: #0d2128; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: #0b2a33; overscroll-behavior: none; }
@@ -153,6 +151,42 @@
     @keyframes sheetInR { from { transform: translateX(30%); opacity: 0; } to { transform: none; opacity: 1; } }
   }
   #shopAction.buy { background: linear-gradient(180deg, #ffe066, #f5a300); box-shadow: 0 6px 0 #a86f00, 0 12px 26px rgba(245,163,0,.35); color: #3a2600; }
+  /* Tablet: arayüz telefona göre çizildi; iPad'de okunur boyuta büyüt (sahne değil, yalnız yazılar/düğmeler) */
+  @media (min-width: 700px) and (min-height: 700px) {
+    #menu .title, #menu .menu-bottom, #menuWallet, #hud, #powers, #banner, #pops, #hint, #over .card, #pause > *, .iapBox, .iapCard { zoom: 1.3; }
+    .title h1 { font-size: 92px; }
+  }
+  @media (min-width: 1000px) and (min-height: 900px) {
+    #menu .title, #menu .menu-bottom, #menuWallet, #hud, #powers, #banner, #pops, #hint, #over .card, #pause > *, .iapBox, .iapCard { zoom: 1.5; }
+  }
+  /* telefon yatay: kısa ekranda menü taşmasın */
+  @media (max-height: 500px) {
+    .title { margin-top: 0; } .title h1 { font-size: 54px; } .title p { margin-top: 4px; font-size: 12px; }
+    .how { display: none; } .menu-bottom { margin-bottom: 0; } .tap { font-size: 17px; }
+    #over .card { zoom: .6; } #pause > * { zoom: .85; }
+  }
+
+  /* IAP: altın paketleri (yalnız iOS uygulamasında, body.iap-on) */
+  #shopIap { display: none; margin-left: 8px; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(180deg, #ffe066, #f5a300); color: #3a2600; font-weight: 800; font-size: 20px; line-height: 26px; padding: 0; }
+  body.iap-on #shopIap { display: inline-block; }
+  #iap { position: fixed; inset: 0; z-index: 20; background: rgba(4,14,18,.72); display: flex; align-items: center; justify-content: center; padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px); }
+  .iapBox { width: min(460px, 100%); max-height: 100%; overflow-y: auto; touch-action: pan-y; background: linear-gradient(180deg, #0f3440, #071c23); border-radius: 22px; padding: 14px 16px 16px; box-shadow: 0 20px 60px rgba(0,0,0,.5), inset 0 0 0 1.5px rgba(255,255,255,.08); }
+  .iapHead { display: flex; align-items: center; justify-content: space-between; } .iapHead h3 { margin: 0; letter-spacing: 3px; font-size: 19px; }
+  .iapItem { width: 100%; display: flex; align-items: center; gap: 10px; margin-top: 10px; padding: 12px 14px; border-radius: 16px; background: rgba(255,255,255,.07); color: #fff; text-align: left; box-shadow: inset 0 0 0 1.5px rgba(255,224,102,.25); }
+  .iapItem:disabled { opacity: .6; } .iapItem.owned { box-shadow: inset 0 0 0 1.5px rgba(125,255,176,.5); opacity: .85; }
+  .iapTxt { flex: 1; display: flex; flex-direction: column; } .iapTxt b { font-size: 17px; } .iapTxt small { font-size: 12.5px; opacity: .75; font-weight: 600; line-height: 1.3; }
+  .iapPrice { flex: none; min-width: 78px; text-align: center; padding: 8px 10px; border-radius: 12px; background: linear-gradient(180deg, #ffe066, #f5a300); color: #3a2600; font-weight: 800; font-size: 15px; }
+  .iapItem.owned .iapPrice { background: rgba(125,255,176,.2); color: #7dffb0; }
+  #iapMsg { min-height: 20px; margin: 10px 0 0; text-align: center; font-size: 14px; font-weight: 700; color: #ffe066; }
+  .iapNote { font-size: 11.5px; line-height: 1.4; opacity: .7; margin: 8px 0 12px; font-weight: 600; }
+  .iapFoot { display: flex; flex-direction: column; align-items: center; gap: 10px; } .iapFoot .btn2 { width: 100%; font-size: 14px; }
+  .privacyLink { color: rgba(255,255,255,.75); font-size: 13px; font-weight: 700; }
+  .plink { margin-top: 16px; }
+  #iapConfirm { position: absolute; inset: 0; background: rgba(2,8,10,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .iapCard { width: min(380px, 100%); background: #0c2a33; border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 16px 50px rgba(0,0,0,.6), inset 0 0 0 1.5px rgba(255,224,102,.3); }
+  .iapCard small { letter-spacing: 2px; opacity: .7; font-weight: 800; font-size: 11px; } .iapCard > b { font-size: 21px; } .iapCard p { margin: 0; font-size: 14px; font-weight: 600; opacity: .9; }
+  .iapCRow { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.07); font-weight: 700; } .iapCRow b { color: #ffe066; font-size: 18px; }
+  .iapCard .iapCKind { font-size: 12px; opacity: .7; }
 </style>
 </head>
 <body>
@@ -202,7 +236,7 @@
 <div id="shop" class="hidden">
   <div class="top">
     <button class="ibtn" id="shopClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <div class="wallet"><i class="coin"></i><b id="shopCoins">0</b></div>
+    <div class="wallet"><i class="coin"></i><b id="shopCoins">0</b><button id="shopIap" aria-label="Altın paketleri">+</button></div>
   </div>
   <div class="sheet">
     <h3>MAĞAZA</h3>
@@ -213,12 +247,33 @@
   </div>
 </div>
 
+<div id="iap" class="hidden">
+  <div class="iapBox">
+    <div class="iapHead"><h3>ALTIN PAKETLERİ</h3><button class="ibtn" id="iapClose" aria-label="Kapat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div id="iapList"></div>
+    <div id="iapMsg"></div>
+    <p class="iapNote">Ödemeyi Apple alır, App Store hesabından tahsil edilir. Fiyatlar App Store'un gösterdiği yerel fiyattır, vergiler dahildir. Dijital içerik hemen teslim edilir; iade talepleri Apple üzerinden yapılır. Para ile satılan rastgele ödül (sandık, çark) yoktur.</p>
+    <div class="iapFoot"><button class="btn2" id="iapRestore">SATIN ALIMLARI GERİ YÜKLE</button><a class="privacyLink" target="_blank" rel="noopener">Gizlilik Politikası</a></div>
+  </div>
+  <div id="iapConfirm" class="hidden"><div class="iapCard">
+    <small>SATIN ALMADAN ÖNCE</small>
+    <b id="iapCName"></b>
+    <p id="iapCDesc"></p>
+    <div class="iapCRow"><span>Fiyat</span><b id="iapCPrice"></b></div>
+    <p class="iapCKind" id="iapCKind"></p>
+    <p class="iapCKind">Ödemeyi Apple alır. Onaylarsan Apple'ın ödeme ekranı açılır; orada da vazgeçebilirsin.</p>
+    <button class="btn" id="iapYes">SATIN AL</button>
+    <button class="btn2" id="iapNo">VAZGEÇ</button>
+  </div></div>
+</div>
+
 <div id="pause" class="screen hidden"><h2>DURAKLATILDI</h2>
   <div class="opts">
     <button class="opt" id="optShake">EKRAN SARSINTISI <b id="optShakeV">TAM</b></button>
     <button class="opt" id="optHaptic">TİTREŞİM <b id="optHapticV">AÇIK</b></button>
   </div>
-  <button class="btn" id="btnResume" style="max-width:260px">DEVAM ET</button></div>
+  <button class="btn" id="btnResume" style="max-width:260px">DEVAM ET</button>
+  <a class="privacyLink plink" target="_blank" rel="noopener">Gizlilik Politikası</a></div>
 <div id="lens"></div>
 <div id="fade"></div>
 <div id="loading">AKINTI<small style="display:block;font-size:12px;letter-spacing:3px;opacity:.6;margin-top:8px;text-align:center">YÜKLENİYOR</small></div>
