@@ -16,6 +16,7 @@ import { Sound } from './audio.js';
 import { Post, Reflection } from './post.js';
 import { loadAssets } from './assets.js';
 import { save, ShopUI, CATS, CATALOG, item } from './shop.js';
+import { IAP } from './iap.js';
 // YÖNETİCİ MODU: only bundled with `node build.mjs --admin`; never ship it to the stores
 import { installAdmin } from './admin.js';
 import { feel, bump, SHAKE_STEPS } from './feel.js';
@@ -363,13 +364,14 @@ function gameOver() {
   if (sc > S.best) { S.best = sc; S.newBest = true; }
   // coins go to the wallet, plus 1 coin per 50 m travelled
   const bonus = (S.perk && S.perk.coin) || 0;
-  const earned = Math.round((S.coins + Math.floor(S.dist / 50)) * (1 + bonus));
+  const mult = save.data.x2 ? 2 : 1; // IAP: kalıcı Altın ×2
+  const earned = Math.round((S.coins + Math.floor(S.dist / 50)) * (1 + bonus)) * mult;
   save.data.coins += earned;
   save.data.best = Math.max(save.data.best, S.best);
   save.data.runs++;
   save.commit();
   $('oEarn').textContent = earned.toLocaleString('tr-TR');
-  $('oBonus').textContent = bonus > 0 ? ` (${item('boat', save.data.equip.boat).name} +%${Math.round(bonus * 100)})` : '';
+  $('oBonus').textContent = (bonus > 0 ? ` (${item('boat', save.data.equip.boat).name} +%${Math.round(bonus * 100)})` : '') + (mult > 1 ? ' ×2' : '');
   $('oWallet').textContent = save.data.coins.toLocaleString('tr-TR');
   $('oScore').textContent = sc;
   $('oBest').textContent = S.best;
@@ -471,6 +473,13 @@ $('btnShop').addEventListener('pointerdown', (e) => e.stopPropagation());
 $('btnShop').addEventListener('click', (e) => { e.stopPropagation(); openShop(); });
 $('menuWallet').addEventListener('pointerdown', (e) => { e.stopPropagation(); openShop(); });
 $('btnShopOver').addEventListener('click', () => openShop());
+// IAP (yalnız iOS uygulamasında görünür)
+const iap = new IAP({
+  sound: (n) => { sound.init(); if (n === 'buy') sound.buy(); else sound.click(); },
+  popup: (a, b) => popup(a, b, 'hot'),
+});
+$('shopIap').addEventListener('click', () => { if (iap.available) iap.show(); });
+iap.init();
 $('btnPause').addEventListener('click', () => togglePause());
 $('btnResume').addEventListener('click', () => { sound.init(); togglePause(false); });
 
@@ -1109,7 +1118,7 @@ window.__akinti = {
   jump(d, ahead = 40) { S.dist = d; terrain.reset(d); obstacles.reset(); obstacles.nextD = d + ahead; water.shore.reset(); },
   obstacles, life, weather, terrain,
   meshStats() { const out = []; scene.traverse((o) => { if (o.isMesh && o.visible) { const g = o.geometry; const tris = (g.index ? g.index.count : g.attributes.position.count) / 3; const n = o.isInstancedMesh ? o.count : 1; if (tris * n > 4000) out.push([o.name || o.material.type, Math.round(tris), n, Math.round(tris * n), o.castShadow ? 'S' : '', o.layers.mask]); } }); return out.sort((a, b) => b[3] - a[3]).slice(0, 25); },
-  shop, save, openShop, get raft() { return raft; }, camera, scene, sun, shopItem: item,
+  shop, save, openShop, iap, get raft() { return raft; }, camera, scene, sun, shopItem: item,
   over: () => { S.coins = 37; S.nearCount = 5; S.bonus = 450; S.dist = 1234; gameOver(); },
   quality: () => ({ qLevel, pixelRatio, post: post.enabled, refl: refl.enabled, samples: post.samples, hdr: post.supported }),
   setQ(l) { qLevel = l; applyQuality(); },

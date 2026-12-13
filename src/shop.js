@@ -84,7 +84,7 @@ export const item = (cat, id) => CATALOG[cat].find((x) => x.id === id) || CATALO
 // ---------------------------------------------------------------------------
 const KEY = 'akinti_save_v1';
 const defaults = () => ({
-  v: 1, coins: 0, best: 0, runs: 0, t: 0,
+  v: 1, coins: 0, best: 0, runs: 0, t: 0, x2: false, tx: [],
   owned: { boat: ['raft'], raft: ['klasik'], crew: ['karma'], paddle: ['sari'], trail: ['yok'] },
   equip: { boat: 'raft', raft: 'klasik', crew: 'karma', paddle: 'sari', trail: 'yok' },
 });
@@ -96,6 +96,8 @@ function sanitize(o) {
   d.best = Math.max(0, Math.floor(Number(o.best) || 0));
   d.runs = Math.max(0, Math.floor(Number(o.runs) || 0));
   d.t = Number(o.t) || 0;
+  d.x2 = o.x2 === true; // IAP: kalıcı Altın ×2
+  d.tx = Array.isArray(o.tx) ? o.tx.filter((x) => typeof x === 'string').slice(-50) : []; // teslim edilmiş IAP işlemleri
   for (const c of Object.keys(d.owned)) {
     const ids = CATALOG[c].map((x) => x.id);
     const own = Array.isArray(o.owned && o.owned[c]) ? o.owned[c].filter((x) => ids.includes(x)) : [];
@@ -149,10 +151,14 @@ export const save = {
     const newer = r.t > l.t ? r : l;
     const out = sanitize({ ...newer, best: Math.max(r.best, l.best), runs: Math.max(r.runs, l.runs) });
     for (const c of Object.keys(out.owned)) out.owned[c] = [...new Set([...l.owned[c], ...r.owned[c]])];
+    out.x2 = l.x2 || r.x2;
+    out.tx = [...new Set([...l.tx, ...r.tx])].slice(-50);
     this.data = out;
     return JSON.stringify(sanitize(remote)) !== JSON.stringify(out);
   },
   async initCloud() {
+    // bulut kaydı yalnız claude.ai test sürümünde (--admin); mağaza derlemesinde hiç yok (KVKK)
+    if (!__ADMIN__) return;
     try {
       if (!window.claude || typeof window.claude.use !== 'function') return;
       const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
