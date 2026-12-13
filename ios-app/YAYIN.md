@@ -2,9 +2,13 @@
 
 > Hukuki tavsiye değildir; teknik kontrol listesidir. Şüphede avukata danış.
 
+## 0. Kaynak
+Oyun claude.ai'deki **AKINTI — Rafting** yapıtında geliştiriliyor. `artifact/akinti.html` onun birebir kopyası.
+Yapıt güncellenince önce bu dosyayı yenile, sonra derle. (`src/` klasörü eski v2.7.1'dir, mağaza için kullanılmaz.)
+
 ## 1. Mağaza derlemesi (her sürümde)
 ```bash
-cd ios-app && npm install && npm run sync   # bayraksız node build.mjs + www'ye kopya + cap sync
+cd ios-app && npm install && npm run sync   # store/build-store.mjs → dist/store/index.html → www → cap sync
 ```
 Derleme çıktısında iki satır görünmeli, yoksa DUR:
 - `yönetici modu yok (mağaza için uygun)`
@@ -18,8 +22,13 @@ Sonra `ios-app/PrivacyInfo.xcprivacy` dosyasını Xcode'da `App/App` içine sür
 - Bundle ID `com.kerem.akinti` (farklıysa `capacitor.config.json`'u değiştir).
 - iPhone: General → Device Orientation yalnız **Portrait** önerilir (yatay da çalışıyor ama oyun dikey tasarlandı). iPad: dört yön açık kalsın (Apple şartı).
 
+## 2b. Game Center ve titreşim (yerel eklenti)
+Oyun `AkintiGameCenter` adlı bir Capacitor eklentisini arar (sıralama, arkadaş skorları, titreşim).
+Eklenti yoksa oyun çalışır ama sıralama "ÖRNEK" verilerle görünür. Mağazada örnek isimler kalmamalı:
+eklentiyi Xcode projesine ekle ya da sıralamayı gizle. Game Center yeteneğini de aç (Signing & Capabilities).
+
 ## 3. App Store Connect → Uygulama içi satın almalar
-Ürün kimlikleri koddakiyle (`src/iap.js` `PRODUCTS`) birebir aynı olmalı.
+Ürün kimlikleri koddakiyle (`store/iap.js` `PRODUCTS`) birebir aynı olmalı.
 
 | Product ID | Tür | Görünen ad (TR / EN) | Açıklama |
 |---|---|---|---|
@@ -30,7 +39,6 @@ Sonra `ios-app/PrivacyInfo.xcprivacy` dosyasını Xcode'da `App/App` içine sür
 
 Fiyatı sen seçersin; oyun fiyatı App Store'dan yerel para birimiyle okur, kodda fiyat yok.
 Her ürüne inceleme için bir ekran görüntüsü ekle (oyundaki ALTIN PAKETLERİ ekranı).
-Mağaza ekonomisi: tüm eşyalar toplam 57.950 altın.
 
 ## 4. App Store Connect → App Privacy
 - "Bu uygulamadan veri topluyor musunuz?" → **Hayır** (Data Not Collected).
@@ -41,14 +49,14 @@ Mağaza ekonomisi: tüm eşyalar toplam 57.950 altın.
 - Sayfalar: `site/akinti/` → keremsakiz.github.io deposunda `akinti/` klasörüne kopyala.
 
 ## 5. Yaş derecelendirmesi
-- Uygulama içi satın alma: **Var**. Rastgele ödül (loot box): **Yok**.
+- Uygulama içi satın alma: **Var**. Para ile satılan rastgele ödül (loot box): **Yok** (nehirdeki ücretsiz hazine sandıkları satılmıyor).
 - **Kids kategorisine koyma**: orada satın almadan önce ebeveyn kapısı zorunlu.
 
 ## 6. KVKK / tüketici kontrol listesi (CLAUDE.md ile aynı)
-1. ✅ Dışarıya istek yok: yazı tipi gömülü, `build.mjs` dış adres bulursa derlemeyi durdurur.
+1. ✅ Dışarıya istek yok: yazı tipi gömülü, `store/build-store.mjs` dış adres bulursa derlemeyi durdurur.
 2. ⏳ Gizlilik politikası TR+EN: `site/akinti/privacy.html` hazır, yayınlanması ve App Store Connect'e girilmesi bekliyor.
-3. ✅ Veri toplanmıyor: analiz/reklam/hesap yok; claude.ai bulut kaydı mağaza derlemesinde yok (yalnız `--admin`).
+3. ✅ Veri toplanmıyor: analiz/reklam/hesap yok; claude.ai bulut kaydı iOS'ta çalışmaz (window.claude yok), Game Center'ı Apple işler.
 4. ✅ Reklam yok.
 5. ✅ Sunucu yok.
 6. ✅ Pazarlama/bildirim yok.
-7. ✅ IAP ön bilgilendirme: ad, içerik, yerel fiyat, "ödemeyi Apple alır", tüketilebilir/kalıcı farkı ve iade yolu satın almadan önce gösteriliyor; ayrıca onay isteniyor. "Satın alımları geri yükle" düğmesi var. Gizlilik bağlantısı paketler ekranında ve Duraklat ekranında.
+7. ✅ IAP ön bilgilendirme: ad, içerik, yerel fiyat, "ödemeyi Apple alır", tüketilebilir/kalıcı farkı ve iade yolu satın almadan önce gösteriliyor; ayrıca onay isteniyor. "Satın alımları geri yükle" düğmesi var. Gizlilik bağlantısı paketler ekranında ve Ayarlar'da.

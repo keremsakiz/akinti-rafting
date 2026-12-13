@@ -6,7 +6,8 @@ Three.js ile yazılmış, tek dosyaya paketlenen 3D mobil rafting oyunu.
 > Mağazaya giden derleme her zaman bayraksız `node build.mjs` olmalı. Çıktıda
 > `yönetici modu yok (mağaza için uygun)` yazısını gör, sonra Capacitor'a kopyala.
 
-> **Mağaza yayını:** ücretsiz + uygulama içi satın alma. Adım adım rehber: [`ios-app/YAYIN.md`](ios-app/YAYIN.md).
+> **En güncel oyun:** claude.ai yapıtı → `artifact/akinti.html`. `src/` eski v2.7.1 kaynağıdır.
+> **Mağaza yayını:** `node store/build-store.mjs` (yapıta mağaza yamalarını uygular). Rehber: [`ios-app/YAYIN.md`](ios-app/YAYIN.md).
 > Gizlilik / destek sayfaları: `site/akinti/`.
 
 ## Çalıştırma

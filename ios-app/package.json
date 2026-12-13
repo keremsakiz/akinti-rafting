@@ -4,7 +4,7 @@
   "private": true,
   "description": "AKINTI iOS uygulaması (Capacitor kabuğu + uygulama içi satın alma)",
   "scripts": {
-    "sync": "cd .. && node build.mjs && cd ios-app && node -e \"const f=require('fs');f.mkdirSync('www',{recursive:true});f.copyFileSync('../dist/index.html','www/index.html')\" && npx cap sync ios",
+    "sync": "cd .. && node store/build-store.mjs && cd ios-app && node -e \"const f=require('fs');f.mkdirSync('www',{recursive:true});f.copyFileSync('../dist/store/index.html','www/index.html')\" && npx cap sync ios",
     "open": "npx cap open ios"
   },
   "dependencies": {
