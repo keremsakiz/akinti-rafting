@@ -4,7 +4,8 @@
 1. Mağaza derlemesi **bayraksız**: `node build.mjs` (asla `--admin` değil).
 2. Çıktıda `yönetici modu yok (mağaza için uygun)` yazmalı. `HATA: yönetici kodu derlemede kaldı!` çıkarsa dur.
 3. `grep -c admPanel dist/index.html` sonucu `0` olmalı.
-4. Ancak bundan sonra `dist/index.html`'i Capacitor projesine kopyala.
+4. Çıktıda `dış adres yok (KVKK uygun)` yazmalı.
+5. Ancak bundan sonra `cd ios-app && npm run sync` (rehber: `ios-app/YAYIN.md`).
 
 Kerem'in isteği (2026-11-22): "App Store'da yayınlanacak, yayın öncesi yönetici sekmesini kaldırmayı unutma."
 Yönetici modu = `src/admin.js` + `main.js` içindeki `__ADMIN__` blokları; sadece `--admin` ile derlenir.
@@ -18,9 +19,11 @@ Kerem (2026-11-23): "Kesinlikle ceza yemek istemeyiz." Her mağaza sürümünden
 5. **Sunucu/bulut kaydı eklenirse (Supabase vb.):** RLS açık, gizli anahtar istemcide yok, `get_advisors` temiz; gizlilik metnine ne saklandığı yazılır.
 6. **Pazarlama yok:** e-posta/bildirim izinsiz gönderilmez. Bildirim eklenirse izin istenir.
 7. **Satış:** Ücretli/IAP satışı Apple yapar (ön bilgilendirme Apple'da). Mağaza açıklaması ve fiyat doğru olmalı; oyun içi satın alma eklenirse fiyat ve içerik satın almadan önce açıkça gösterilir.
-- **AKINTI durumu (2026-11-23):** ⚠️ `src/template.html` Google Fonts'u CDN'den yüklüyor (IP Google'a gidiyor) → yayından önce fontları göm. ⚠️ Gizlilik sayfası yok → Telefoncu'dan kopyala, yayınla.
+- **AKINTI durumu (2026-12-13):** ✅ Fontlar gömülü (`assets/fonts`, `build.mjs` dış adres bulursa durur). ✅ IAP ön bilgilendirme + geri yükle (`src/iap.js`). ⏳ Gizlilik/destek sayfası hazır (`site/akinti/`), keremsakiz.github.io'da yayınlanmalı. Ayrıntı: `ios-app/YAYIN.md`.
 
 ## Çalışma şekli
 - Kerem'e Türkçe, kısa yanıt; önce en kısa yol.
 - Test sürümü (claude.ai artifact) `node build.mjs --admin` ile, mağaza sürümü `node build.mjs` ile.
 - Kaynak tek dosyaya paketlenir: `src/` → esbuild → `src/template.html` → `dist/index.html`.
+- Model: ücretsiz + IAP (altın paketleri, kalıcı Altın ×2). Ürün kimlikleri `src/iap.js` `PRODUCTS`; App Store Connect'tekiyle aynı olmalı. Fiyat koda yazılmaz, StoreKit'ten gelir.
+- Performans: `main.js` `Q` kalite basamakları + `mpx` piksel bütçesi (iPad ısınmasın). Duraklatınca çizim durur, menü 30 fps.

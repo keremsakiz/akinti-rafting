@@ -1128,7 +1128,7 @@ window.__akinti = {
   shop, save, openShop, iap, get raft() { return raft; }, camera, scene, sun, shopItem: item,
   over: () => { S.coins = 37; S.nearCount = 5; S.bonus = 450; S.dist = 1234; gameOver(); },
   quality: () => ({ qLevel, pixelRatio, post: post.enabled, refl: refl.enabled, samples: post.samples, hdr: post.supported }),
-  setQ(l) { qLevel = l; applyQuality(); },
+  setQ(l, mpx) { qLevel = l; if (mpx) Q[l].mpx = mpx; applyQuality(); },
   tm(n) { renderer.toneMapping = n; },
   steer(x) { S.targetX = x; },
   info: () => ({ pass: passInfo, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, obstacles: obstacles.list.length, coins: obstacles.coins.length, cpu: S.cpuMs }),

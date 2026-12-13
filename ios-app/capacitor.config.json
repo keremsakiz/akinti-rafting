@@ -1,0 +1,11 @@
+{
+  "appId": "com.kerem.akinti",
+  "appName": "AKINTI",
+  "webDir": "www",
+  "backgroundColor": "#0b2a33",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0b2a33",
+    "scrollEnabled": false
+  }
+}
