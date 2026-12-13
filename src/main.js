@@ -389,7 +389,7 @@ function gameOver() {
 function togglePause(force) {
   const p = force !== undefined ? force : S.mode !== 'paused';
   if (p && (S.mode === 'play' || S.mode === 'dying')) {
-    S.prevMode = S.mode; S.mode = 'paused'; ui.pause.classList.remove('hidden');
+    S.prevMode = S.mode; S.mode = 'paused'; S.pausedDrawn = false; ui.pause.classList.remove('hidden');
     renderOpts();
     focusEl($('btnResume')); // keyboard/gamepad users land on a control
   } else if (!p && S.mode === 'paused') {
@@ -516,15 +516,18 @@ document.addEventListener('touchmove', (e) => { if (e.target === canvas) e.preve
 // Quality management
 // ---------------------------------------------------------------------------
 let qLevel = 0, fpsT = 0, fpsN = 0;
+// mpx: piksel bütçesi (milyon piksel). Büyük ekranlar (iPad) telefonun 2-4 katı piksel çizip
+// ısınıyordu; bütçe çizim tamponunu sınırlar, telefonlarda (≤1,6 Mpx) bir şey değişmez.
 const Q = [
-  { pr: 2, post: true, refl: 0.5, shadows: true, weather: 1 },
-  { pr: 1.6, post: true, refl: 0.36, shadows: true, weather: 1 },
-  { pr: 1.3, post: true, refl: 0, shadows: true, weather: 0.6 },
-  { pr: 1.0, post: false, refl: 0, shadows: false, weather: 0.5 },
+  { pr: 2, mpx: 2.2, post: true, refl: 0.5, shadows: true, weather: 1 },
+  { pr: 1.6, mpx: 1.5, post: true, refl: 0.36, shadows: true, weather: 1 },
+  { pr: 1.3, mpx: 1.0, post: true, refl: 0, shadows: true, weather: 0.6 },
+  { pr: 1.0, mpx: 0.7, post: false, refl: 0, shadows: false, weather: 0.5 },
 ];
 function applyQuality() {
   const q = Q[qLevel];
-  pixelRatio = Math.min(DPR, q.pr);
+  const css = Math.max(1, window.innerWidth * window.innerHeight);
+  pixelRatio = Math.max(1, Math.min(DPR, q.pr, Math.sqrt((q.mpx * 1e6) / css)));
   for (const k in weather) weather[k].level = q.weather;
   sun.castShadow = q.shadows;
   post.enabled = post.supported && q.post;
@@ -537,6 +540,7 @@ function applyQuality() {
 let W = 1, H = 1;
 const _sz = new THREE.Vector2();
 function resize() {
+  S.pausedDrawn = false;
   W = window.innerWidth; H = window.innerHeight;
   renderer.setSize(W, H);
   camera.aspect = W / H;
@@ -546,7 +550,8 @@ function resize() {
   refl.setSize(_sz.x, _sz.y);
   water.uniforms.uRes.value.copy(_sz);
 }
-window.addEventListener('resize', resize);
+// ekran dönünce / boyut değişince piksel bütçesi yeniden hesaplanır
+window.addEventListener('resize', applyQuality);
 
 // ---------------------------------------------------------------------------
 // Update
@@ -935,9 +940,11 @@ function updateCamera(dt, rdt) {
 let last = performance.now();
 function frame(now) {
   requestAnimationFrame(frame);
+  // ısınma/pil: duraklatınca sahne bir kez çizilir; menü ve oyun sonu ekranı 30 fps
+  if (S.mode === 'paused') { if (!S.pausedDrawn) { render(); S.pausedDrawn = true; } last = now; return; }
+  if ((S.mode === 'menu' || S.mode === 'over') && now - last < 30) return;
   const rdt = Math.min(0.05, Math.max(0, (now - last) / 1000));
   last = now;
-  if (S.mode === 'paused') { render(); return; }
   // slow-motion dips recover in real time during play; hit-stop freezes game time only
   if (S.mode === 'play' && S.slow < 1) S.slow = Math.min(1, S.slow + rdt * 1.4);
   const dt = rdt * S.slow * feel.tick(rdt) * (__ADMIN__ ? S.timeMul || 1 : 1);
